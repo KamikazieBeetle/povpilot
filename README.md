@@ -34,9 +34,9 @@ Sources: Meta's wearables developer FAQ and Connect 2026 recap, Meta's auto-impo
 
 ## Deploy
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/OWNER/povpilot)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/KamikazieBeetle/povpilot)
 
-(Replace `OWNER/povpilot` in that link with this repository's address.)
+Tyler's step-by-step iPhone guide: [docs/TYLER.md](docs/TYLER.md). Helper's guide: [docs/HOSTING.md](docs/HOSTING.md).
 
 ## Who does what
 
