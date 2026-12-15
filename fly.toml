@@ -1,0 +1,28 @@
+# Fly.io alternative:  fly launch --copy-config --no-deploy
+#                      fly volumes create povpilot_data --size 5
+#                      fly secrets set POVPILOT_TOKEN=... ANTHROPIC_API_KEY=... (and the rest)
+#                      fly deploy
+app = "povpilot-change-me"
+primary_region = "iad"
+
+[build]
+
+[env]
+  POVPILOT_DATA_DIR = "/data"
+  POVPILOT_DRY_RUN = "true"
+  PORT = "8080"
+
+[mounts]
+  source = "povpilot_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"   # the background worker must keep running
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    path = "/healthz"
+    interval = "30s"
+    timeout = "5s"

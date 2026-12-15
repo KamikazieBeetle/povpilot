@@ -1,0 +1,16 @@
+# Render blueprint for the "Deploy to Render" button in the README.
+# Nothing to fill in: the first person to open the new site claims it, and
+# all keys are added afterwards on the site's own /keys page.
+services:
+  - type: web
+    name: povpilot
+    runtime: docker
+    plan: starter            # a persistent disk needs a paid instance
+    healthCheckPath: /healthz
+    disk:
+      name: povpilot-data
+      mountPath: /data
+      sizeGB: 5
+    envVars:
+      - key: POVPILOT_DATA_DIR
+        value: /data
