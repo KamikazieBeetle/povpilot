@@ -29,6 +29,10 @@ function cp(id,b){navigator.clipboard.writeText(document.getElementById(id).text
 """
 
 
+def _link(url: str, text: str) -> str:
+    return f'<a href="{html.escape(url)}" target="_blank" rel="noopener" style="color:#64d2ff">{html.escape(text)}</a>'
+
+
 def _step(n: int, title: str, done: bool, body: str) -> str:
     mark = "✓" if done else str(n)
     return f'<section class="step{" done" if done else ""}"><h2><span class="n">{mark}</span>{html.escape(title)}</h2>{body}</section>'
@@ -77,8 +81,11 @@ def render_setup(app: App, msg: str = "") -> str:
 
     # 1. Instagram (+ Threads)
     ig_done, ig_body = _account_step(app, "instagram")
-    ig_body = ('<p class=dim>Your Instagram needs to be a Creator or Business account. It is free: Instagram, '
-               'Settings, Account type and tools, Switch to professional account.</p>') + ig_body
+    ig_body = ('<p class=dim>Two things first. Your Instagram needs to be a Creator account (free): Instagram menu, '
+               'Account type and tools, Switch to professional account. '
+               + _link("https://help.instagram.com/502981923235522", "Instagram's instructions") + '.</p>'
+               '<p class=dim>And accept the tester invite you were sent: Instagram menu, Website permissions, Apps and websites, '
+               'Tester invites. ' + _link("https://www.instagram.com/accounts/manage_access/", "Or open it here") + '.</p>') + ig_body
     out.append(_step(1, "Connect Instagram", ig_done, ig_body))
     th_done, th_body = _account_step(app, "threads")
     out.append(_step(2, "Connect Threads (optional)", th_done, th_body))
@@ -86,17 +93,23 @@ def render_setup(app: App, msg: str = "") -> str:
     # 3. Shortcut
     upload_url = f"{s.public_base_url}/ingest?key={s.upload_token}"
     received = app.db.count()
-    body = "<p class=dim>This sends new glasses captures to your editor automatically.</p>"
+    body = ("<p class=dim>This sends new glasses captures to your editor automatically. First check the Meta AI app: "
+            "Glasses, Device settings, Media, Auto-import media is on. "
+            + _link("https://www.meta.com/help/ai-glasses/1510723473009423/", "Meta's instructions") + ".</p>")
     if s.shortcut_url:
         body += (f'<a class="btn" href="{e(s.shortcut_url)}">Install the Shortcut</a>'
                  '<p class=dim>When it asks for your upload link, paste this:</p>')
     else:
         body += ("<ol><li>Open the <b>Shortcuts</b> app, tap <b>+</b>, name it <b>Send glasses captures</b>.</li>"
-                 "<li>Add <b>Find Photos</b>. Filter: <b>Album is Meta AI</b> and <b>Date Added is in the last 2 days</b>.</li>"
+                 "<li>Add <b>Find Photos</b>. Filter: <b>Album is Meta AI</b> (or <b>Meta View</b>, whichever holds your glasses photos) "
+                 "and <b>Date Added is in the last 2 days</b>.</li>"
                  "<li>Add <b>Repeat with Each</b>. Inside it add <b>Get Contents of URL</b>: paste the link below, "
                  "Method <b>POST</b>, Request Body <b>Form</b>, add a <b>File</b> field named <b>file</b> set to <b>Repeat Item</b>.</li>"
                  "<li><b>Automation</b> tab, <b>+</b>, <b>App</b>, choose <b>Meta AI</b>, <b>Is Closed</b>, <b>Run Immediately</b>, "
-                 "pick your shortcut. Add a second one for <b>Charger, Is Connected</b>.</li></ol>"
+                 "pick your shortcut. Add a second one for <b>Charger, Is Connected</b>.</li>"
+                 "<li>The first time it runs, tap <b>Always Allow</b>.</li></ol>"
+                 "<p class=dim>" + _link("https://apps.apple.com/us/app/shortcuts/id915249334", "Get the Shortcuts app")
+                 + " · " + _link("https://support.apple.com/guide/shortcuts/create-a-new-personal-automation-apdfbdbd7123/ios", "Apple's guide to automations") + "</p>"
                  "<p class=dim>Your upload link:</p>")
     body += (f'<span class="copy" id="up">{e(upload_url)}</span>'
              '<button class="btn quiet" onclick="cp(\'up\',this)">Copy link</button>')
@@ -108,14 +121,18 @@ def render_setup(app: App, msg: str = "") -> str:
     owner = app.owner_number()
     if owner:
         body = (f'<div class="ok">Paired with the number ending {e(owner[-4:])}.</div>'
-                '<p class=dim>Save the number as a contact called <b>Pilot</b>. In the Meta AI app, connect WhatsApp to your glasses '
-                'and turn on message announcements. Then try: "Hey Meta, send a message to Pilot on WhatsApp: what\'s pending".</p>')
+                '<p class=dim>Save the number as a contact called <b>Pilot</b>. In the Meta AI app go to Glasses, Device settings, '
+                'Communication, and tap Connect next to WhatsApp ('
+                + _link("https://www.meta.com/help/ai-glasses/647079267216457/", "Meta's instructions") + '). Turn on message announcements ('
+                + _link("https://www.meta.com/help/ai-glasses/493802475697609/", "how") + '). '
+                'Then try: "Hey Meta, message Pilot on WhatsApp", and say "what\'s pending".</p>')
     elif s.wa_business_number and s.wa_phone_number_id:
         code = app.pair_code()
         link = f"https://wa.me/{s.wa_business_number}?text={quote(f'Pair me {code}')}"
         body = ('<p class=dim>Your glasses read WhatsApp messages out loud and send your spoken replies. That is how you will approve posts.</p>'
                 f'<a class="btn" href="{e(link)}">Open WhatsApp and pair</a>'
-                f'<p class=dim>It opens a chat with a message already typed (<b>Pair me {code}</b>). Just hit send, then save the number as <b>Pilot</b>.</p>')
+                f'<p class=dim>It opens a chat with a message already typed (<b>Pair me {code}</b>). Just hit send, then save the number as <b>Pilot</b>. '
+                + _link("https://apps.apple.com/us/app/whatsapp-messenger/id310633997", "Get WhatsApp") + '</p>')
     else:
         body = '<div class="dim">WhatsApp is not switched on yet. Until then, approve posts from <a href="/" style="color:#64d2ff">your queue page</a>.</div>'
     out.append(_step(4, "Pair WhatsApp for voice", bool(owner), body))
